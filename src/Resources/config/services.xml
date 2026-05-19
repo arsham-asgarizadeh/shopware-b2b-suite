@@ -1,0 +1,19 @@
+<?xml version="1.0" ?>
+<container xmlns="http://symfony.com/schema/dic/services"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:schemaLocation="http://symfony.com/schema/dic/services
+               http://symfony.com/schema/dic/services/services-1.0.xsd">
+
+    <services>
+        <defaults autowire="false" autoconfigure="false" public="false"/>
+
+        <import resource="services/company.xml"/>
+        <import resource="services/pricing.xml"/>
+        <import resource="services/erp.xml"/>
+        <import resource="services/quote.xml"/>
+        <import resource="services/subscribers.xml"/>
+        <import resource="services/api.xml"/>
+        <import resource="services/scheduled_tasks.xml"/>
+    </services>
+
+</container>

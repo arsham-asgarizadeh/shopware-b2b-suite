@@ -1,0 +1,16 @@
+{% block b2b_company_employee_grid %}
+<sw-data-grid
+    :data-source="employees"
+    :columns="columns"
+    :show-selection="false"
+    :show-actions="false">
+
+    {% block b2b_company_employee_grid_column_is_admin %}
+    <template #column-isAdmin="{ item }">
+        <sw-icon v-if="item.isAdmin" name="regular-checkmark-circle" color="#37d046"/>
+        <sw-icon v-else name="regular-times-circle" color="#de294c"/>
+    </template>
+    {% endblock %}
+
+</sw-data-grid>
+{% endblock %}

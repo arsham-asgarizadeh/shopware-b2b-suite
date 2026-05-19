@@ -1,0 +1,112 @@
+{
+    "b2b-company-management": {
+        "general": {
+            "name": "B2B Firmenverwaltung",
+            "mainMenuItemGeneral": "B2B Firmen",
+            "descriptionTextModule": "B2B Firmenkonten, Mitarbeiter und Rollen verwalten"
+        },
+        "list": {
+            "textHeadline": "B2B Firmen",
+            "buttonAddCompany": "Firma hinzufügen",
+            "columns": {
+                "name": "Firmenname",
+                "status": "Status",
+                "registrationNumber": "Registrierungsnummer",
+                "vatId": "USt-IdNr.",
+                "createdAt": "Erstellt"
+            }
+        },
+        "detail": {
+            "textHeadline": "Firmendetail",
+            "cardGeneralInfo": "Allgemeine Informationen",
+            "cardEmployees": "Mitarbeiter",
+            "labelName": "Firmenname",
+            "labelStatus": "Status",
+            "labelRegistrationNumber": "Registrierungsnummer",
+            "labelVatId": "USt-IdNr.",
+            "labelCreditLimit": "Kreditlimit",
+            "statusActive": "Aktiv",
+            "statusInactive": "Inaktiv",
+            "statusPending": "Ausstehend"
+        },
+        "employees": {
+            "columns": {
+                "customer": "Kunde",
+                "isAdmin": "Admin",
+                "createdAt": "Erstellt"
+            }
+        }
+    },
+    "b2b-pricing-management": {
+        "general": {
+            "name": "B2B Preise",
+            "mainMenuItemGeneral": "B2B Preisregeln",
+            "descriptionTextModule": "Kunden- und mengenspezifische Preisregeln verwalten"
+        },
+        "list": {
+            "textHeadline": "Preisregeln",
+            "columns": {
+                "ruleType": "Regeltyp",
+                "value": "Wert",
+                "minQuantity": "Min. Menge",
+                "maxQuantity": "Max. Menge",
+                "priority": "Priorität",
+                "validFrom": "Gültig ab",
+                "validTo": "Gültig bis"
+            }
+        }
+    },
+    "b2b-erp-sync-overview": {
+        "general": {
+            "name": "ERP-Synchronisation",
+            "mainMenuItemGeneral": "ERP-Sync",
+            "descriptionTextModule": "ERP-Synchronisationsstatus überwachen und manuelle Syncs auslösen"
+        },
+        "health": {
+            "title": "ERP-Verbindung",
+            "healthy": "Verbunden",
+            "unhealthy": "Verbindung fehlgeschlagen",
+            "unknown": "Wird geprüft..."
+        },
+        "log": {
+            "title": "Sync-Protokoll",
+            "columns": {
+                "entityType": "Entitätstyp",
+                "status": "Status",
+                "attemptCount": "Versuche",
+                "syncedAt": "Synchronisiert am",
+                "createdAt": "Erstellt"
+            }
+        },
+        "actions": {
+            "syncNow": "Inventar jetzt synchronisieren"
+        },
+        "notification": {
+            "syncDispatched": "Inventar-Synchronisation wurde in die Warteschlange gestellt.",
+            "syncFailed": "Synchronisation konnte nicht gestartet werden."
+        }
+    },
+    "b2b-queue-monitor": {
+        "general": {
+            "name": "Warteschlangenmonitor",
+            "mainMenuItemGeneral": "Warteschlangenmonitor",
+            "descriptionTextModule": "Geplante Aufgaben und Nachrichtenwarteschlangen überwachen"
+        },
+        "card": {
+            "title": "Geplante Aufgaben"
+        },
+        "columns": {
+            "name": "Aufgabenname",
+            "status": "Status",
+            "runInterval": "Intervall",
+            "nextExecutionTime": "Nächste Ausführung",
+            "lastExecutionTime": "Letzte Ausführung"
+        },
+        "actions": {
+            "refresh": "Aktualisieren"
+        },
+        "notification": {
+            "loadFailed": "Geplante Aufgaben konnten nicht geladen werden."
+        }
+    }
+}

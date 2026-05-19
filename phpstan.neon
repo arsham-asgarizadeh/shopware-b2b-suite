@@ -1,0 +1,11 @@
+parameters:
+    level: 8
+    paths:
+        - src
+        - tests
+    excludePaths:
+        - src/Resources
+        - src/Migration
+    ignoreErrors:
+        - identifier: missingType.iterableValue
+        - identifier: missingType.generics

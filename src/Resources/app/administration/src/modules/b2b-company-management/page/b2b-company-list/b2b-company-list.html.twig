@@ -1,0 +1,45 @@
+{% block b2b_company_list %}
+<sw-page class="b2b-company-list">
+
+    {% block b2b_company_list_search_bar %}
+    <template #search-bar>
+        <sw-search-bar :initial-search-type="'b2b_company'"/>
+    </template>
+    {% endblock %}
+
+    {% block b2b_company_list_smart_bar_header %}
+    <template #smart-bar-header>
+        <h2>{{ $tc('b2b-company-management.list.textHeadline') }}</h2>
+    </template>
+    {% endblock %}
+
+    {% block b2b_company_list_smart_bar_actions %}
+    <template #smart-bar-actions>
+        <sw-button
+            :router-link="{ name: 'b2b.company.management.create' }"
+            variant="primary">
+            {{ $tc('b2b-company-management.list.buttonAddCompany') }}
+        </sw-button>
+    </template>
+    {% endblock %}
+
+    {% block b2b_company_list_content %}
+    <template #content>
+        <sw-entity-listing
+            v-if="companies"
+            :items="companies"
+            :columns="columns"
+            :repository="companyRepository"
+            :is-loading="isLoading"
+            :show-selection="true"
+            detail-route="b2b.company.management.detail"
+            @page-change="onPageChange"
+            @column-sort="onSortColumn">
+        </sw-entity-listing>
+
+        <sw-loader v-if="isLoading"/>
+    </template>
+    {% endblock %}
+
+</sw-page>
+{% endblock %}

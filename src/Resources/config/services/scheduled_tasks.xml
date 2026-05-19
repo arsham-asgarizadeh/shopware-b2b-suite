@@ -1,0 +1,54 @@
+<?xml version="1.0" ?>
+<container xmlns="http://symfony.com/schema/dic/services"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:schemaLocation="http://symfony.com/schema/dic/services
+               http://symfony.com/schema/dic/services/services-1.0.xsd">
+
+    <services>
+
+        <!-- Scheduled Tasks (registered so Shopware discovers them) -->
+        <service id="B2BSuite\Erp\ScheduledTask\ErpSyncTask">
+            <tag name="shopware.scheduled.task"/>
+        </service>
+
+        <service id="B2BSuite\Erp\ScheduledTask\InventoryUpdateTask">
+            <tag name="shopware.scheduled.task"/>
+        </service>
+
+        <service id="B2BSuite\Erp\ScheduledTask\CleanupTask">
+            <tag name="shopware.scheduled.task"/>
+        </service>
+
+        <service id="B2BSuite\Erp\ScheduledTask\RetryFailedJobsTask">
+            <tag name="shopware.scheduled.task"/>
+        </service>
+
+        <!-- Scheduled Task Handlers -->
+        <service id="B2BSuite\Erp\ScheduledTask\ErpSyncTaskHandler">
+            <argument type="service" id="scheduled_task.repository"/>
+            <argument type="service" id="messenger.default_bus"/>
+            <tag name="messenger.message_handler"/>
+        </service>
+
+        <service id="B2BSuite\Erp\ScheduledTask\InventoryUpdateTaskHandler">
+            <argument type="service" id="scheduled_task.repository"/>
+            <argument type="service" id="messenger.default_bus"/>
+            <tag name="messenger.message_handler"/>
+        </service>
+
+        <service id="B2BSuite\Erp\ScheduledTask\CleanupTaskHandler">
+            <argument type="service" id="scheduled_task.repository"/>
+            <argument type="service" id="database_connection"/>
+            <tag name="messenger.message_handler"/>
+        </service>
+
+        <service id="B2BSuite\Erp\ScheduledTask\RetryFailedJobsTaskHandler">
+            <argument type="service" id="scheduled_task.repository"/>
+            <argument type="service" id="database_connection"/>
+            <argument type="service" id="messenger.default_bus"/>
+            <tag name="messenger.message_handler"/>
+        </service>
+
+    </services>
+
+</container>

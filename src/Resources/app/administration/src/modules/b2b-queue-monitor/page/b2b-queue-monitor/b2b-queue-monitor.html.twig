@@ -1,0 +1,48 @@
+{% block b2b_queue_monitor %}
+<sw-page class="b2b-queue-monitor">
+
+    {% block b2b_queue_monitor_smart_bar_header %}
+    <template #smart-bar-header>
+        <h2>{{ $tc('b2b-queue-monitor.general.mainMenuItemGeneral') }}</h2>
+    </template>
+    {% endblock %}
+
+    {% block b2b_queue_monitor_smart_bar_actions %}
+    <template #smart-bar-actions>
+        <sw-button @click="loadScheduledTasks" :is-loading="isLoading">
+            {{ $tc('b2b-queue-monitor.actions.refresh') }}
+        </sw-button>
+    </template>
+    {% endblock %}
+
+    {% block b2b_queue_monitor_content %}
+    <template #content>
+        <sw-card :title="$tc('b2b-queue-monitor.card.title')">
+            <sw-data-grid
+                :data-source="scheduledTasks"
+                :columns="columns"
+                :show-selection="false"
+                :show-actions="false"
+                :is-loading="isLoading">
+
+                {% block b2b_queue_monitor_column_status %}
+                <template #column-status="{ item }">
+                    <sw-label :variant="getStatusVariant(item.status)" :caps="true">
+                        {{ item.status }}
+                    </sw-label>
+                </template>
+                {% endblock %}
+
+                {% block b2b_queue_monitor_column_interval %}
+                <template #column-runInterval="{ item }">
+                    {{ formatInterval(item.runInterval) }}
+                </template>
+                {% endblock %}
+
+            </sw-data-grid>
+        </sw-card>
+    </template>
+    {% endblock %}
+
+</sw-page>
+{% endblock %}

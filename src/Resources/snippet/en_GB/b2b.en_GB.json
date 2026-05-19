@@ -1,0 +1,112 @@
+{
+    "b2b-company-management": {
+        "general": {
+            "name": "B2B Company Management",
+            "mainMenuItemGeneral": "B2B Companies",
+            "descriptionTextModule": "Manage B2B company accounts, employees and roles"
+        },
+        "list": {
+            "textHeadline": "B2B Companies",
+            "buttonAddCompany": "Add company",
+            "columns": {
+                "name": "Company name",
+                "status": "Status",
+                "registrationNumber": "Reg. number",
+                "vatId": "VAT ID",
+                "createdAt": "Created"
+            }
+        },
+        "detail": {
+            "textHeadline": "Company detail",
+            "cardGeneralInfo": "General information",
+            "cardEmployees": "Employees",
+            "labelName": "Company name",
+            "labelStatus": "Status",
+            "labelRegistrationNumber": "Registration number",
+            "labelVatId": "VAT ID",
+            "labelCreditLimit": "Credit limit",
+            "statusActive": "Active",
+            "statusInactive": "Inactive",
+            "statusPending": "Pending"
+        },
+        "employees": {
+            "columns": {
+                "customer": "Customer",
+                "isAdmin": "Admin",
+                "createdAt": "Created"
+            }
+        }
+    },
+    "b2b-pricing-management": {
+        "general": {
+            "name": "B2B Pricing",
+            "mainMenuItemGeneral": "B2B Pricing Rules",
+            "descriptionTextModule": "Manage customer-specific and quantity-based pricing rules"
+        },
+        "list": {
+            "textHeadline": "Pricing Rules",
+            "columns": {
+                "ruleType": "Rule type",
+                "value": "Value",
+                "minQuantity": "Min. qty",
+                "maxQuantity": "Max. qty",
+                "priority": "Priority",
+                "validFrom": "Valid from",
+                "validTo": "Valid to"
+            }
+        }
+    },
+    "b2b-erp-sync-overview": {
+        "general": {
+            "name": "ERP Sync",
+            "mainMenuItemGeneral": "ERP Sync",
+            "descriptionTextModule": "Monitor ERP synchronisation status and trigger manual syncs"
+        },
+        "health": {
+            "title": "ERP Connection",
+            "healthy": "Connected",
+            "unhealthy": "Connection failed",
+            "unknown": "Checking..."
+        },
+        "log": {
+            "title": "Sync Log",
+            "columns": {
+                "entityType": "Entity type",
+                "status": "Status",
+                "attemptCount": "Attempts",
+                "syncedAt": "Synced at",
+                "createdAt": "Created"
+            }
+        },
+        "actions": {
+            "syncNow": "Sync inventory now"
+        },
+        "notification": {
+            "syncDispatched": "Inventory sync dispatched to queue.",
+            "syncFailed": "Failed to dispatch sync."
+        }
+    },
+    "b2b-queue-monitor": {
+        "general": {
+            "name": "Queue Monitor",
+            "mainMenuItemGeneral": "Queue Monitor",
+            "descriptionTextModule": "Monitor scheduled tasks and message queue processing"
+        },
+        "card": {
+            "title": "Scheduled Tasks"
+        },
+        "columns": {
+            "name": "Task name",
+            "status": "Status",
+            "runInterval": "Interval",
+            "nextExecutionTime": "Next run",
+            "lastExecutionTime": "Last run"
+        },
+        "actions": {
+            "refresh": "Refresh"
+        },
+        "notification": {
+            "loadFailed": "Failed to load scheduled tasks."
+        }
+    }
+}

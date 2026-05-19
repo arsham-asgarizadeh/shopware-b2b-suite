@@ -1,0 +1,49 @@
+<?xml version="1.0" ?>
+<container xmlns="http://symfony.com/schema/dic/services"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:schemaLocation="http://symfony.com/schema/dic/services
+               http://symfony.com/schema/dic/services/services-1.0.xsd">
+
+    <services>
+
+        <!-- ERP HTTP Client -->
+        <service id="B2BSuite\Erp\Client\HttpErpClient">
+            <argument type="service" id="http_client"/>
+            <argument>%env(ERP_BASE_URL)%</argument>
+            <argument>%env(ERP_API_KEY)%</argument>
+        </service>
+
+        <!-- Bind interface to concrete implementation -->
+        <service id="B2BSuite\Erp\Client\ErpClientInterface"
+                 alias="B2BSuite\Erp\Client\HttpErpClient"
+                 public="true"/>
+
+        <!-- Core Services -->
+        <service id="B2BSuite\Erp\OrderExportService">
+            <argument type="service" id="order.repository"/>
+        </service>
+
+        <service id="B2BSuite\Erp\InventoryImportService">
+            <argument type="service" id="B2BSuite\Erp\Client\ErpClientInterface"/>
+            <argument type="service" id="product.repository"/>
+        </service>
+
+        <service id="B2BSuite\Erp\ErpSyncService">
+            <argument type="service" id="B2BSuite\Erp\Client\ErpClientInterface"/>
+            <argument type="service" id="B2BSuite\Erp\OrderExportService"/>
+        </service>
+
+        <!-- Message Handlers -->
+        <service id="B2BSuite\Erp\MessageHandler\SyncOrderToErpHandler">
+            <argument type="service" id="B2BSuite\Erp\ErpSyncService"/>
+            <tag name="messenger.message_handler"/>
+        </service>
+
+        <service id="B2BSuite\Erp\MessageHandler\ImportInventoryHandler">
+            <argument type="service" id="B2BSuite\Erp\InventoryImportService"/>
+            <tag name="messenger.message_handler"/>
+        </service>
+
+    </services>
+
+</container>

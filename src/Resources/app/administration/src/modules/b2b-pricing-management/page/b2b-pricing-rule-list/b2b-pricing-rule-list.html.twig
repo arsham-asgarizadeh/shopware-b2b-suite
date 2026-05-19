@@ -1,0 +1,26 @@
+{% block b2b_pricing_rule_list %}
+<sw-page class="b2b-pricing-rule-list">
+
+    {% block b2b_pricing_rule_list_smart_bar_header %}
+    <template #smart-bar-header>
+        <h2>{{ $tc('b2b-pricing-management.list.textHeadline') }}</h2>
+    </template>
+    {% endblock %}
+
+    {% block b2b_pricing_rule_list_content %}
+    <template #content>
+        <sw-entity-listing
+            v-if="rules"
+            :items="rules"
+            :columns="columns"
+            :repository="pricingRuleRepository"
+            :is-loading="isLoading"
+            :show-selection="true">
+        </sw-entity-listing>
+
+        <sw-loader v-if="isLoading"/>
+    </template>
+    {% endblock %}
+
+</sw-page>
+{% endblock %}

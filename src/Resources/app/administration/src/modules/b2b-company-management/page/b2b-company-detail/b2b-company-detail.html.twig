@@ -1,0 +1,67 @@
+{% block b2b_company_detail %}
+<sw-page class="b2b-company-detail">
+
+    {% block b2b_company_detail_smart_bar_header %}
+    <template #smart-bar-header>
+        <h2>{{ pageTitle }}</h2>
+    </template>
+    {% endblock %}
+
+    {% block b2b_company_detail_smart_bar_actions %}
+    <template #smart-bar-actions>
+        <sw-button @click="onCancel" :disabled="isLoading">
+            {{ $tc('global.default.cancel') }}
+        </sw-button>
+        <sw-button-process
+            variant="primary"
+            :is-loading="isLoading"
+            :process-success="isSaveSuccessful"
+            @click="onSave">
+            {{ $tc('global.default.save') }}
+        </sw-button-process>
+    </template>
+    {% endblock %}
+
+    {% block b2b_company_detail_content %}
+    <template #content>
+        <sw-loader v-if="isLoading"/>
+
+        <template v-if="company && !isLoading">
+            <sw-card :title="$tc('b2b-company-management.detail.cardGeneralInfo')">
+                <sw-container columns="1fr 1fr" gap="0 32px">
+                    <sw-text-field
+                        v-model="company.name"
+                        :label="$tc('b2b-company-management.detail.labelName')"
+                        :required="true"/>
+                    <sw-select-field
+                        v-model="company.status"
+                        :label="$tc('b2b-company-management.detail.labelStatus')">
+                        <option value="active">{{ $tc('b2b-company-management.detail.statusActive') }}</option>
+                        <option value="inactive">{{ $tc('b2b-company-management.detail.statusInactive') }}</option>
+                        <option value="pending">{{ $tc('b2b-company-management.detail.statusPending') }}</option>
+                    </sw-select-field>
+                    <sw-text-field
+                        v-model="company.registrationNumber"
+                        :label="$tc('b2b-company-management.detail.labelRegistrationNumber')"/>
+                    <sw-text-field
+                        v-model="company.vatId"
+                        :label="$tc('b2b-company-management.detail.labelVatId')"/>
+                    <sw-number-field
+                        v-model="company.creditLimit"
+                        :label="$tc('b2b-company-management.detail.labelCreditLimit')"
+                        :digits="2"/>
+                </sw-container>
+            </sw-card>
+
+            <sw-card :title="$tc('b2b-company-management.detail.cardEmployees')">
+                <b2b-company-employee-grid
+                    v-if="company.employees"
+                    :employees="company.employees"
+                    :company-id="companyId"/>
+            </sw-card>
+        </template>
+    </template>
+    {% endblock %}
+
+</sw-page>
+{% endblock %}

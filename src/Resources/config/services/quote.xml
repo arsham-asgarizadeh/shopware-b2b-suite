@@ -1,0 +1,35 @@
+<?xml version="1.0" ?>
+<container xmlns="http://symfony.com/schema/dic/services"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:schemaLocation="http://symfony.com/schema/dic/services
+               http://symfony.com/schema/dic/services/services-1.0.xsd">
+
+    <services>
+
+        <!-- DAL Definitions -->
+        <service id="B2BSuite\Quote\QuoteDefinition">
+            <tag name="shopware.entity.definition" entity="b2b_quote"/>
+        </service>
+
+        <service id="B2BSuite\Quote\Aggregate\QuoteItem\QuoteItemDefinition">
+            <tag name="shopware.entity.definition" entity="b2b_quote_item"/>
+        </service>
+
+        <!-- Repository -->
+        <service id="B2BSuite\Quote\QuoteRepository">
+            <argument type="service" id="b2b_quote.repository"/>
+            <argument type="service" id="b2b_quote_item.repository"/>
+        </service>
+
+        <!-- Services -->
+        <service id="B2BSuite\Quote\QuoteService">
+            <argument type="service" id="B2BSuite\Quote\QuoteRepository"/>
+        </service>
+
+        <service id="B2BSuite\Quote\QuoteToOrderConverter">
+            <argument type="service" id="B2BSuite\Quote\QuoteRepository"/>
+        </service>
+
+    </services>
+
+</container>

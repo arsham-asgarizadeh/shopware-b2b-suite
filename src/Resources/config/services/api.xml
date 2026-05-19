@@ -1,0 +1,39 @@
+<?xml version="1.0" ?>
+<container xmlns="http://symfony.com/schema/dic/services"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:schemaLocation="http://symfony.com/schema/dic/services
+               http://symfony.com/schema/dic/services/services-1.0.xsd">
+
+    <services>
+
+        <!-- Admin Controllers -->
+        <service id="B2BSuite\Api\Admin\CompanyController" public="true">
+            <argument type="service" id="B2BSuite\Company\CompanyService"/>
+            <argument type="service" id="validator"/>
+            <tag name="controller.service_arguments"/>
+        </service>
+
+        <service id="B2BSuite\Api\Admin\ErpSyncController" public="true">
+            <argument type="service" id="B2BSuite\Erp\ErpSyncService"/>
+            <argument type="service" id="messenger.default_bus"/>
+            <tag name="controller.service_arguments"/>
+        </service>
+
+        <!-- Store API Controllers -->
+        <service id="B2BSuite\Api\Store\QuoteController" public="true">
+            <argument type="service" id="B2BSuite\Quote\QuoteService"/>
+            <argument type="service" id="B2BSuite\Quote\QuoteToOrderConverter"/>
+            <argument type="service" id="validator"/>
+            <tag name="controller.service_arguments"/>
+        </service>
+
+        <service id="B2BSuite\Api\Store\PricingController" public="true">
+            <argument type="service" id="B2BSuite\Pricing\CustomerPricingService"/>
+            <argument type="service" id="B2BSuite\Pricing\QuantityDiscountService"/>
+            <argument type="service" id="validator"/>
+            <tag name="controller.service_arguments"/>
+        </service>
+
+    </services>
+
+</container>

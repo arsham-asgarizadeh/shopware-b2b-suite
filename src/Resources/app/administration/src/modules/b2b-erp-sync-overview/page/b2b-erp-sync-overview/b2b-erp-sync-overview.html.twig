@@ -1,0 +1,53 @@
+{% block b2b_erp_sync_overview %}
+<sw-page class="b2b-erp-sync-overview">
+
+    {% block b2b_erp_sync_overview_smart_bar_header %}
+    <template #smart-bar-header>
+        <h2>{{ $tc('b2b-erp-sync-overview.general.mainMenuItemGeneral') }}</h2>
+    </template>
+    {% endblock %}
+
+    {% block b2b_erp_sync_overview_smart_bar_actions %}
+    <template #smart-bar-actions>
+        <sw-button
+            variant="primary"
+            :is-loading="isLoading"
+            @click="triggerInventorySync">
+            {{ $tc('b2b-erp-sync-overview.actions.syncNow') }}
+        </sw-button>
+    </template>
+    {% endblock %}
+
+    {% block b2b_erp_sync_overview_content %}
+    <template #content>
+        <sw-card :title="$tc('b2b-erp-sync-overview.health.title')">
+            <div class="b2b-erp-health-indicator">
+                <sw-icon name="regular-circle-filled" :color="healthStatusColor" size="16px"/>
+                <span>{{ healthStatusLabel }}</span>
+            </div>
+        </sw-card>
+
+        <sw-card :title="$tc('b2b-erp-sync-overview.log.title')">
+            <sw-data-grid
+                :data-source="syncLogs"
+                :columns="columns"
+                :show-selection="false"
+                :show-actions="false">
+
+                {% block b2b_erp_sync_overview_column_status %}
+                <template #column-status="{ item }">
+                    <sw-label
+                        :variant="item.status === 'success' ? 'success' : (item.status === 'failed' ? 'danger' : 'warning')"
+                        :caps="true">
+                        {{ item.status }}
+                    </sw-label>
+                </template>
+                {% endblock %}
+
+            </sw-data-grid>
+        </sw-card>
+    </template>
+    {% endblock %}
+
+</sw-page>
+{% endblock %}
