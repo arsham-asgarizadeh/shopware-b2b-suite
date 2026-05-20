@@ -1,0 +1,38 @@
+framework:
+    messenger:
+        failure_transport: b2b_failed
+
+        transports:
+            b2b_erp_sync:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                options:
+                    stream: b2b_erp_sync
+                    group: b2b_consumers
+                retry_strategy:
+                    max_retries: 3
+                    delay: 1000
+                    multiplier: 2
+                    max_delay: 30000
+                failure_transport: b2b_failed
+
+            b2b_inventory:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                options:
+                    stream: b2b_inventory
+                    group: b2b_consumers
+                retry_strategy:
+                    max_retries: 3
+                    delay: 5000
+                    multiplier: 2
+                    max_delay: 60000
+                failure_transport: b2b_failed
+
+            b2b_failed:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                options:
+                    stream: b2b_failed
+                    group: b2b_failed_consumers
+
+        routing:
+            'B2BSuite\Erp\Message\SyncOrderToErpMessage': b2b_erp_sync
+            'B2BSuite\Erp\Message\ImportInventoryMessage': b2b_inventory

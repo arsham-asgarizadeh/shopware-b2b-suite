@@ -1,19 +1,27 @@
 # shopware-b2b-suite
 
-Enterprise-grade Shopware 6 B2B extension with advanced pricing, ERP integration, async queue processing, and a full administration UI — built to production standards.
+> Enterprise-grade Shopware 6 B2B plugin — company accounts, custom pricing, ERP synchronisation, async queue processing, and a full administration UI.
 
 ---
 
-## Features
+## Problem Statement
 
-| Domain | Capabilities |
+Standard Shopware 6 is built for B2C commerce. B2B buyers need company accounts with multiple employees, role-based permissions, negotiated pricing per company, and reliable order synchronisation with external ERP systems. This plugin provides that infrastructure as a self-contained, upgrade-safe extension.
+
+---
+
+## Phase 1 Features
+
+| Domain | What it provides |
 |---|---|
-| **Company Accounts** | Company entities, employee management, role-based permissions |
-| **Advanced Pricing** | Customer-specific pricing, quantity discounts, dynamic pricing rules |
-| **ERP Integration** | Async order export, inventory import, Redis-backed queue |
-| **Quote System** | Request quotes, approval workflow, convert to orders |
-| **Administration UI** | Four Vue.js modules: companies, pricing, ERP sync, queue monitor |
-| **Scheduled Tasks** | ERP sync, inventory update, cleanup, retry failed jobs |
+| **Company** | Company accounts with employees and role-based permissions; status lifecycle (active / inactive) |
+| **Pricing** | Company-specific pricing rules (fixed price, % discount, quantity tiers); priority-ordered rule matching |
+| **ERP Sync** | Async order export to ERP via HTTP; inventory import from ERP; idempotent handlers with audit log |
+| **Queue** | Symfony Messenger + Redis Streams; retry with exponential backoff; dead-letter transport |
+| **Admin UI** | 4 Vue.js modules (company management, pricing rules, ERP sync overview, queue monitor) |
+| **Logging** | Dedicated `b2b_erp` Monolog channel; rotating file + JSON stderr |
+
+**Phase 2 (planned)**: Quote management, quote-to-order conversion, credit limit enforcement, advanced approval workflows.
 
 ---
 
@@ -21,62 +29,53 @@ Enterprise-grade Shopware 6 B2B extension with advanced pricing, ERP integration
 
 ```
 src/
-├── B2BSuite.php                   Plugin bootstrap, lifecycle hooks
-├── Company/                       Company accounts domain
-│   ├── CompanyEntity.php
-│   ├── CompanyDefinition.php
-│   ├── CompanyCollection.php
-│   ├── CompanyRepository.php
-│   ├── CompanyService.php
-│   ├── PermissionService.php
-│   ├── Aggregate/Employee/        Employee sub-aggregate
-│   ├── Aggregate/Role/            Role + permissions sub-aggregate
-│   ├── Event/                     CompanyCreated, CompanyStatusChanged
-│   └── Exception/                 HTTP-mapped domain exceptions
-├── Pricing/                       Pricing rules domain
-│   ├── PricingRuleDefinition.php
-│   ├── PricingRuleRepository.php
-│   ├── CustomerPricingService.php  Resolves best rule for product+company+qty
-│   ├── QuantityDiscountService.php Returns tiered pricing tables
-│   └── DynamicPricingCalculator.php Fixed / percentage / quantity strategies
-├── Erp/                           ERP integration domain
-│   ├── Client/ErpClientInterface.php  Swap implementations with one XML line
-│   ├── Client/HttpErpClient.php
-│   ├── Message/                   SyncOrderToErpMessage, ImportInventoryMessage
-│   ├── MessageHandler/            #[AsMessageHandler] classes
-│   ├── ScheduledTask/             4 tasks + handlers
-│   ├── ErpSyncService.php
-│   ├── OrderExportService.php
-│   └── InventoryImportService.php
-├── Quote/                         Quote management domain
-│   ├── QuoteDefinition.php
-│   ├── QuoteService.php           Status machine: draft→submitted→approved→converted
-│   ├── QuoteToOrderConverter.php
-│   └── Aggregate/QuoteItem/
-├── EventSubscriber/               Cross-cutting listeners
-│   ├── OrderPlacedSubscriber.php  → dispatches SyncOrderToErpMessage
-│   ├── CustomerLoginSubscriber.php → attaches company context
-│   └── ProductWrittenSubscriber.php → invalidates pricing cache
+├── B2BSuite.php                  Plugin bootstrap (migrations on install/update)
+├── Company/                      Company, Employee, Role domains
+│   ├── Aggregate/Employee/
+│   ├── Aggregate/Role/
+│   ├── Event/                    CompanyCreatedEvent, CompanyStatusChangedEvent
+│   └── Exception/                ShopwareHttpException subclasses
+├── Pricing/                      PricingRule domain + calculator
+├── Erp/                          ERP client, sync service, audit log, messages, handlers, tasks
+│   ├── Client/                   ErpClientInterface + HttpErpClient
+│   ├── Message/                  SyncOrderToErpMessage, ImportInventoryMessage
+│   ├── MessageHandler/           SyncOrderToErpHandler (idempotent), ImportInventoryHandler
+│   └── ScheduledTask/            ErpSyncTask, InventoryUpdateTask, CleanupTask
+├── Quote/                        (Phase 2 — files present, not wired)
+├── EventSubscriber/              OrderPlacedSubscriber, CustomerLoginSubscriber, ProductWrittenSubscriber
 ├── Api/
-│   ├── Admin/                     CompanyController, ErpSyncController
-│   ├── Store/                     QuoteController, PricingController
-│   └── Dto/                       final readonly DTOs with Symfony Validator constraints
-├── Migration/                     6 sequential migrations (b2b_* tables)
+│   ├── Admin/                    CompanyController, ErpSyncController
+│   ├── Store/                    PricingController
+│   └── Dto/                      Request DTOs with Symfony Validator constraints
 └── Resources/
-    ├── config/services.xml        Root DI, imports per-domain sub-files
-    ├── config/services/           company.xml, pricing.xml, erp.xml, quote.xml …
-    ├── config/routes.xml          Auto-discovers #[Route] controllers
-    └── app/administration/        Vue.js admin modules + en_GB/de_DE snippets
+    ├── config/
+    │   ├── packages/             messenger.yaml, monolog.yaml
+    │   └── services/             per-domain DI XML files
+    └── app/administration/       Vue.js admin modules
 ```
 
-**Key architectural decisions:**
+Key decisions — see [docs/architecture.md](docs/architecture.md).
 
-- Domain-specific repository wrappers → type-safe, mockable in tests
-- `ErpClientInterface` alias in XML → swap HTTP→SOAP without touching any service
-- `final readonly` messages and DTOs → PHP 8.4 immutability guarantees
-- Scheduled tasks dispatch messages (not do work) → benefits from retry/dead-letter infra
-- PHPStan level 8 + `@extends EntityCollection<T>` generics throughout
-- Services XML split into domain files → no merge conflicts, explicit boundaries
+---
+
+## Queue Architecture
+
+```
+New order written
+    ↓
+OrderPlacedSubscriber
+    ↓  dispatches SyncOrderToErpMessage
+Redis Stream: b2b_erp_sync
+    ↓
+SyncOrderToErpHandler
+    ├─ idempotency check → skip if already synced
+    ├─ audit log: pending
+    ├─ ErpSyncService → HttpErpClient → ERP API
+    ├─ success → audit log: success
+    └─ failure → audit log: failed → re-throw → Messenger retry ×3 → dead-letter
+```
+
+Full queue documentation: [docs/queues.md](docs/queues.md).
 
 ---
 
@@ -84,43 +83,8 @@ src/
 
 - PHP 8.4+
 - Shopware 6.6.x
-- Redis 7+
+- Redis 7.2+
 - MySQL 8.0+
-
----
-
-## Installation
-
-### Into an existing Shopware project
-
-```bash
-# Add to your Shopware project
-composer require b2b-suite/shopware-b2b-suite
-
-# Install and activate the plugin
-php bin/console plugin:refresh
-php bin/console plugin:install --activate B2BSuite
-
-# Run migrations
-php bin/console database:migrate --all B2BSuite
-```
-
-### From source (development)
-
-```bash
-# Clone into your Shopware plugin directory
-git clone https://github.com/arsham-asgarizadeh/shopware-b2b-suite \
-    custom/plugins/B2BSuite
-
-# Install dependencies
-cd custom/plugins/B2BSuite
-composer install
-
-# Install and activate in Shopware
-php bin/console plugin:install --activate B2BSuite
-php bin/console database:migrate --all B2BSuite
-php bin/console cache:clear
-```
 
 ---
 
@@ -128,114 +92,49 @@ php bin/console cache:clear
 
 ```bash
 cp .env.example .env
-# Edit .env with your ERP credentials
-
 make docker-up
 ```
 
-Services started:
-
-| Service | URL / Port |
-|---|---|
-| Shopware (nginx) | http://localhost:8080 |
-| MySQL | localhost:3306 |
-| Redis | localhost:6379 |
-| Mailpit (UI) | http://localhost:8025 |
-| Queue worker | auto-started |
-
-```bash
-make docker-logs    # tail all container logs
-make shell          # open a shell in the php-fpm container
-make docker-down    # stop all services
-```
-
----
-
-## Queue Setup
-
-The plugin uses two Redis stream transports. Start the consumer:
-
-```bash
-make queue
-# or:
-php bin/console messenger:consume b2b_erp_sync b2b_inventory --with-all-middlewares -vv
-```
-
-Add to your `config/packages/messenger.yaml` in the Shopware project:
-
-```yaml
-framework:
-  messenger:
-    transports:
-      b2b_erp_sync:
-        dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
-        retry_strategy: { max_retries: 3, delay: 1000, multiplier: 2 }
-      b2b_inventory:
-        dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
-        retry_strategy: { max_retries: 3, delay: 5000, multiplier: 2 }
-    routing:
-      'B2BSuite\Erp\Message\SyncOrderToErpMessage': b2b_erp_sync
-      'B2BSuite\Erp\Message\ImportInventoryMessage': b2b_inventory
-```
-
-See [docs/queues.md](docs/queues.md) for retry strategy and monitoring details.
-
----
-
-## Scheduled Tasks
-
-| Task name | Interval | Action |
+| Service | Port | Description |
 |---|---|---|
-| `b2b_suite.erp_sync` | 15 min | Import inventory delta |
-| `b2b_suite.inventory_update` | 1 hour | Full inventory sync |
-| `b2b_suite.cleanup` | 24 hours | Delete old ERP sync logs (>90 days) |
-| `b2b_suite.retry_failed_jobs` | 5 min | Re-queue failed ERP syncs (max 3 attempts) |
+| nginx | 8081 | Plugin status page (standalone dev) |
+| MySQL | 3307 | Database |
+| Redis | 6379 | Queue transport + cache |
+| Mailpit UI | 8025 | Email capture |
+| queue-worker | — | Consumes `b2b_erp_sync` + `b2b_inventory` |
 
----
-
-## Admin Modules
-
-Four Vue.js modules are registered in the Shopware Administration:
-
-**B2B Companies** (under Customers)
-- Company list with status, registration number, VAT ID
-- Company detail: edit info, view employees with role badge
-- Create / deactivate companies
-
-**B2B Pricing Rules** (under Catalogue)
-- List all pricing rules sortable by priority
-- Filter by rule type (fixed, percentage, quantity)
-
-**ERP Sync** (under Orders)
-- Live ERP health indicator (polls every 30 s)
-- Sync log table with status labels
-- "Sync Inventory Now" button
-
-**Queue Monitor** (under Settings)
-- Scheduled task list with status, interval, next/last run
-- Refresh button
-
-Build admin assets in a Shopware project:
+Check container health:
 ```bash
-./bin/build-administration.sh
+docker compose ps
 ```
 
-See [docs/admin-extension.md](docs/admin-extension.md) for module registration details.
+---
+
+## Local Development
+
+```bash
+make install        # composer install
+make test           # full quality check (stan + cs + phpunit)
+make stan           # PHPStan level 8
+make cs             # ECS code style check
+make fix            # ECS auto-fix
+make queue          # start queue worker
+make shell          # bash into php-fpm container
+```
 
 ---
 
-## Developer Commands
+## Installing into a Shopware Project
 
 ```bash
-make install          # composer install
-make test             # run all tests
-make test-unit        # run Unit suite only
-make test-coverage    # generate HTML coverage report
-make stan             # PHPStan level 8
-make cs               # ECS check
-make fix              # ECS fix
-make ci               # stan + cs + test-unit (CI gate)
-make migrate          # run plugin migrations
+# Copy plugin into Shopware project
+cp -r shopware-b2b-suite /path/to/shopware/custom/plugins/B2BSuite
+
+# Install and activate
+php bin/console plugin:install --activate B2BSuite
+
+# Run migrations
+php bin/console database:migrate --all B2BSuite
 ```
 
 ---
@@ -244,58 +143,91 @@ make migrate          # run plugin migrations
 
 ### Admin API
 
-```
-GET  /api/b2b/company              List companies (wrapper; use /api/search/b2b_company for full criteria)
-GET  /api/b2b/company/{id}         Company detail
-POST /api/b2b/company              Create company
-POST /api/b2b/company/{id}/deactivate
-POST /api/b2b/company/{id}/activate
-
-GET  /api/b2b/erp/health           ERP health check
-POST /api/b2b/erp/sync/order/{id}  Dispatch order sync message
-POST /api/b2b/erp/sync/inventory   Dispatch full inventory sync
-```
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/b2b/company` | List companies (see DAL search) |
+| GET | `/api/b2b/company/{id}` | Get company detail |
+| POST | `/api/b2b/company` | Create company |
+| POST | `/api/b2b/company/{id}/activate` | Activate company |
+| POST | `/api/b2b/company/{id}/deactivate` | Deactivate company |
+| GET | `/api/b2b/erp/health` | ERP connection health check |
+| POST | `/api/b2b/erp/sync/order/{id}` | Manually trigger order sync |
+| POST | `/api/b2b/erp/sync/inventory` | Manually trigger inventory import |
 
 ### Store API
 
-```
-POST /store-api/b2b/quote              Create quote
-POST /store-api/b2b/quote/{id}/items   Add item to quote
-POST /store-api/b2b/quote/{id}/submit  Submit quote for approval
-POST /store-api/b2b/quote/{id}/convert Convert approved quote to order
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/store-api/b2b/pricing/calculate` | Calculate B2B price for product + company + quantity |
 
-POST /store-api/b2b/pricing/calculate  Calculate B2B price for product+company+quantity
+---
+
+## Testing
+
+```bash
+# Unit tests only
+make test-unit
+
+# All suites
+make test
+
+# Coverage report
+make test-coverage
 ```
+
+29+ unit tests covering: company service, pricing calculator, ERP sync handler (idempotency, retry, re-throw), order placed subscriber, HTTP ERP client, quote converter.
+
+PHPStan Level 8 · ECS PSR-12 + STRICT · PHPUnit 11 with `#[DataProvider]` attributes.
 
 ---
 
 ## Environment Variables
 
-| Variable | Description | Example |
+| Variable | Default | Description |
 |---|---|---|
-| `DATABASE_URL` | MySQL DSN | `mysql://shopware:shopware@mysql:3306/shopware` |
-| `MESSENGER_TRANSPORT_DSN` | Redis DSN for Messenger | `redis://redis:6379/messages` |
-| `ERP_BASE_URL` | ERP API base URL | `https://erp.example.com/api/v1` |
-| `ERP_API_KEY` | ERP API key | `your-api-key` |
-| `MAILER_DSN` | SMTP DSN | `smtp://mailpit:1025` |
+| `APP_ENV` | `dev` | Symfony environment |
+| `DATABASE_URL` | `mysql://shopware:shopware@mysql:3306/shopware` | MySQL connection |
+| `MESSENGER_TRANSPORT_DSN` | `redis://redis:6379/messages` | Redis for async queues |
+| `ERP_BASE_URL` | `https://erp.example.com/api/v1` | ERP system base URL |
+| `ERP_API_KEY` | — | ERP API authentication key |
+| `MAILER_DSN` | `smtp://mailpit:1025` | SMTP for outgoing email |
 
 ---
 
-## Future Improvements
+## Monitoring
 
-- **Storefront integration** — B2B login widget, company switcher, quote request form in product pages
-- **Credit limit enforcement** — block checkout when order would exceed company credit limit
-- **Approval workflows** — multi-step quote approval with configurable approver roles
-- **ERP adapter abstraction** — tagged service collection pattern so multiple ERP connectors can be registered
-- **Budget management** — per-employee purchase budgets with approval gates
-- **CSV price import** — bulk-import pricing rules from ERP-generated spreadsheets
-- **Audit log** — immutable log of all company/quote/pricing changes for compliance
-- **OpenAPI spec** — generate API documentation from controller attributes
+**ERP Sync Overview** (`Admin → Orders → ERP Sync`):
+- Live ERP health indicator (polls every 30 s)
+- Sync audit log with status badges (success / failed / pending)
+- Manual inventory sync trigger
+
+**Queue Monitor** (`Admin → Settings → Queue Monitor`):
+- All registered scheduled tasks with next/last execution time
+- Status badges (scheduled / running / failed / inactive)
+- Manual refresh
+
+**Dead-letter queue** (via CLI):
+```bash
+php bin/console messenger:failed:show --transport=b2b_failed
+php bin/console messenger:failed:retry --transport=b2b_failed
+```
+
+---
+
+## Phase 2 Roadmap
+
+- Quote management (create → submit → approve → convert to order)
+- Quote Store-API endpoints
+- Credit limit enforcement on checkout
+- B2B approval workflow (manager approval for orders above threshold)
+- CSV price import for bulk pricing rules
+- Audit log for all B2B data changes
+- OpenAPI specification (NelmioApiDocBundle)
 
 ---
 
 ## Documentation
 
-- [Architecture](docs/architecture.md) — domain structure, DAL patterns, DI design
-- [Queue Processing](docs/queues.md) — transports, retry strategy, monitoring
-- [Admin Extension](docs/admin-extension.md) — Vue.js module registration, snippets, build
+- [Architecture](docs/architecture.md) — domain structure, ERP sync flow, DI patterns, extension points
+- [Queue Architecture](docs/queues.md) — transports, retry strategy, dead-letter queue, audit log
+- [Admin Extension](docs/admin-extension.md) — Vue.js module patterns, repositoryFactory, snippets

@@ -5,6 +5,8 @@ const { Component } = Shopware;
 Component.register('b2b-queue-monitor', {
     template,
 
+    inject: ['loginService'],
+
     mixins: [Shopware.Mixin.getByName('notification')],
 
     data() {
@@ -37,7 +39,7 @@ Component.register('b2b-queue-monitor', {
             try {
                 const response = await Shopware.Application.getContainer('init').httpClient.get(
                     '/api/_action/scheduled-task',
-                    { headers: { Authorization: `Bearer ${Shopware.Context.api.authToken.access}` } }
+                    { headers: { Authorization: `Bearer ${this.loginService.getToken()}` } },
                 );
 
                 this.scheduledTasks = response.data.data ?? [];

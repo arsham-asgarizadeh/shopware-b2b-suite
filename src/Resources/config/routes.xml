@@ -4,6 +4,12 @@
         xsi:schemaLocation="http://symfony.com/schema/routing
             https://symfony.com/schema/routing/routing-1.0.xsd">
 
-    <import resource="../../Api/**/*Controller.php" type="attribute"/>
+    <!-- Phase 1 active controllers -->
+    <import resource="../../Api/Admin/CompanyController.php" type="attribute"/>
+    <import resource="../../Api/Admin/ErpSyncController.php" type="attribute"/>
+    <import resource="../../Api/Store/PricingController.php" type="attribute"/>
+
+    <!-- Phase 2 (Quote domain — not yet active) -->
+    <!-- <import resource="../../Api/Store/QuoteController.php" type="attribute"/> -->
 
 </routes>

@@ -20,13 +20,6 @@
         </service>
 
         <!-- Store API Controllers -->
-        <service id="B2BSuite\Api\Store\QuoteController" public="true">
-            <argument type="service" id="B2BSuite\Quote\QuoteService"/>
-            <argument type="service" id="B2BSuite\Quote\QuoteToOrderConverter"/>
-            <argument type="service" id="validator"/>
-            <tag name="controller.service_arguments"/>
-        </service>
-
         <service id="B2BSuite\Api\Store\PricingController" public="true">
             <argument type="service" id="B2BSuite\Pricing\CustomerPricingService"/>
             <argument type="service" id="B2BSuite\Pricing\QuantityDiscountService"/>

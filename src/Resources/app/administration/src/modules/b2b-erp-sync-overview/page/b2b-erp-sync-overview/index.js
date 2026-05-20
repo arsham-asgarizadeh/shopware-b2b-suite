@@ -5,7 +5,9 @@ const { Component } = Shopware;
 Component.register('b2b-erp-sync-overview', {
     template,
 
-    inject: ['repositoryFactory'],
+    inject: ['repositoryFactory', 'loginService'],
+
+    mixins: [Shopware.Mixin.getByName('notification')],
 
     data() {
         return {
@@ -56,11 +58,15 @@ Component.register('b2b-erp-sync-overview', {
     },
 
     methods: {
+        authHeaders() {
+            return { Authorization: `Bearer ${this.loginService.getToken()}` };
+        },
+
         async checkErpHealth() {
             try {
                 const response = await Shopware.Application.getContainer('init').httpClient.get(
                     '/api/b2b/erp/health',
-                    { headers: { Authorization: `Bearer ${Shopware.Context.api.authToken.access}` } }
+                    { headers: this.authHeaders() },
                 );
                 this.isErpHealthy = response.data.healthy === true;
             } catch {
@@ -84,7 +90,7 @@ Component.register('b2b-erp-sync-overview', {
                 await Shopware.Application.getContainer('init').httpClient.post(
                     '/api/b2b/erp/sync/inventory',
                     {},
-                    { headers: { Authorization: `Bearer ${Shopware.Context.api.authToken.access}` } }
+                    { headers: this.authHeaders() },
                 );
                 this.createNotificationSuccess({ message: this.$tc('b2b-erp-sync-overview.notification.syncDispatched') });
             } catch {

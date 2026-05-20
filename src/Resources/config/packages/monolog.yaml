@@ -1,0 +1,18 @@
+monolog:
+    channels:
+        - b2b_erp
+
+    handlers:
+        b2b_erp_file:
+            type: rotating_file
+            path: '%kernel.logs_dir%/b2b_erp.log'
+            level: debug
+            max_files: 14
+            channels: [b2b_erp]
+
+        b2b_erp_stderr:
+            type: stream
+            path: 'php://stderr'
+            level: warning
+            channels: [b2b_erp]
+            formatter: monolog.formatter.json

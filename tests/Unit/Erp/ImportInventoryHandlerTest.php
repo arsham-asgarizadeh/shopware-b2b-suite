@@ -9,6 +9,7 @@ use B2BSuite\Erp\Message\ImportInventoryMessage;
 use B2BSuite\Erp\MessageHandler\ImportInventoryHandler;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 
 final class ImportInventoryHandlerTest extends TestCase
 {
@@ -18,7 +19,7 @@ final class ImportInventoryHandlerTest extends TestCase
     protected function setUp(): void
     {
         $this->importService = $this->createMock(InventoryImportService::class);
-        $this->handler = new ImportInventoryHandler($this->importService);
+        $this->handler = new ImportInventoryHandler($this->importService, new NullLogger());
     }
 
     public function testHandlerCallsImportServiceWithCorrectArguments(): void

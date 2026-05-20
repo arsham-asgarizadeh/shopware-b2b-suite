@@ -33,14 +33,22 @@
             <argument type="service" id="B2BSuite\Erp\OrderExportService"/>
         </service>
 
+        <!-- Sync Audit Log Service -->
+        <service id="B2BSuite\Erp\ErpSyncLogService">
+            <argument type="service" id="Doctrine\DBAL\Connection"/>
+        </service>
+
         <!-- Message Handlers -->
         <service id="B2BSuite\Erp\MessageHandler\SyncOrderToErpHandler">
             <argument type="service" id="B2BSuite\Erp\ErpSyncService"/>
+            <argument type="service" id="B2BSuite\Erp\ErpSyncLogService"/>
+            <argument type="service" id="monolog.logger.b2b_erp"/>
             <tag name="messenger.message_handler"/>
         </service>
 
         <service id="B2BSuite\Erp\MessageHandler\ImportInventoryHandler">
             <argument type="service" id="B2BSuite\Erp\InventoryImportService"/>
+            <argument type="service" id="monolog.logger.b2b_erp"/>
             <tag name="messenger.message_handler"/>
         </service>
 

@@ -8,6 +8,9 @@
 
         <service id="B2BSuite\EventSubscriber\OrderPlacedSubscriber">
             <argument type="service" id="messenger.default_bus"/>
+            <argument type="service" id="B2BSuite\Company\CompanyRepository"/>
+            <argument type="service" id="order.repository"/>
+            <argument type="service" id="monolog.logger.b2b_erp"/>
             <tag name="kernel.event_subscriber"/>
         </service>
 

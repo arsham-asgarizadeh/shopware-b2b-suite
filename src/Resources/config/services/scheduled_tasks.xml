@@ -19,10 +19,6 @@
             <tag name="shopware.scheduled.task"/>
         </service>
 
-        <service id="B2BSuite\Erp\ScheduledTask\RetryFailedJobsTask">
-            <tag name="shopware.scheduled.task"/>
-        </service>
-
         <!-- Scheduled Task Handlers -->
         <service id="B2BSuite\Erp\ScheduledTask\ErpSyncTaskHandler">
             <argument type="service" id="scheduled_task.repository"/>
@@ -39,13 +35,6 @@
         <service id="B2BSuite\Erp\ScheduledTask\CleanupTaskHandler">
             <argument type="service" id="scheduled_task.repository"/>
             <argument type="service" id="database_connection"/>
-            <tag name="messenger.message_handler"/>
-        </service>
-
-        <service id="B2BSuite\Erp\ScheduledTask\RetryFailedJobsTaskHandler">
-            <argument type="service" id="scheduled_task.repository"/>
-            <argument type="service" id="database_connection"/>
-            <argument type="service" id="messenger.default_bus"/>
             <tag name="messenger.message_handler"/>
         </service>
 
